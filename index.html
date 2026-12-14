@@ -10,12 +10,11 @@
   var mot=document.getElementById("mot"),cle=location.hash.slice(1).replace(/[^A-Za-z0-9]/g,"");
   addEventListener("hashchange",function(){location.reload()});
   if(!cle){mot.textContent="Ce lien n’est pas complet. Ouvrez celui que vous avez reçu, sans rien enlever.";return}
-  var o;try{var r=await fetch("page.bin",{cache:"no-cache"});if(!r.ok)throw 0;o=await r.arrayBuffer()}catch(e){mot.textContent="La page n’arrive pas. Vérifiez internet, puis rechargez.";return}
+  var o,t;try{var r=await fetch("site.bin",{cache:"no-cache"});if(!r.ok)throw 0;o=await r.arrayBuffer()}catch(e){mot.textContent="La page n’arrive pas. Vérifiez internet, puis rechargez.";return}
   try{
     var k=await crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",new TextEncoder().encode(cle)),"AES-GCM",false,["decrypt"]);
-    var t=await crypto.subtle.decrypt({name:"AES-GCM",iv:o.slice(0,12)},k,o.slice(12));
-    var f=document.createElement("iframe");f.title="Aperçu du site de la FAM";f.src=URL.createObjectURL(new Blob([t],{type:"text/html;charset=utf-8"}));
-    f.addEventListener("load",function(){mot.remove();f.focus()},{once:true});document.body.append(f);
-  }catch(e){mot.textContent="Ce lien n’est pas le bon. Ouvrez celui que vous avez reçu, sans rien enlever."}
+    t=await crypto.subtle.decrypt({name:"AES-GCM",iv:o.slice(0,12)},k,o.slice(12));
+  }catch(e){mot.textContent="Ce lien n’est pas le bon. Ouvrez celui que vous avez reçu, sans rien enlever.";return}
+  var s=document.createElement("script");s.textContent=new TextDecoder().decode(t);document.body.append(s); // it makes the frame itself
 })();
 </script></body></html>
